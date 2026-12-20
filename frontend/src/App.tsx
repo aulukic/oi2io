@@ -6,10 +6,13 @@ import {
   GitFork,
   Grid3X3,
   LineChart,
+  Sparkles,
   Swords,
   Truck,
 } from 'lucide-react'
 import rawCurriculum from './config/curriculum.json'
+import rawDemos from './config/demos.json'
+import { DemoPlayerBar } from './components/DemoPlayerBar'
 import { AssignmentView } from './components/AssignmentView'
 import { BranchAndBoundView } from './components/BranchAndBoundView'
 import { CpmView } from './components/CpmView'
@@ -19,12 +22,14 @@ import { SimplexView } from './components/SimplexView'
 import { TransportView } from './components/TransportView'
 import { dict, type Lang } from './i18n'
 import type { CourseId, CurriculumConfig, ModuleIcon, ModuleId } from './types/curriculum'
+import type { DemoCatalog, DemoScenario } from './types/demo'
 
 const GraphicalView = lazy(() =>
   import('./components/GraphicalView').then((m) => ({ default: m.GraphicalView })),
 )
 
 const curriculum = rawCurriculum as CurriculumConfig
+const demoCatalog = rawDemos as DemoCatalog
 
 function renderModuleIcon(icon: ModuleIcon) {
   switch (icon) {
@@ -53,6 +58,7 @@ export default function App() {
     advanced: 'cpm',
   })
   const [problemNotes, setProblemNotes] = useState<Partial<Record<ModuleId, string>>>({})
+  const [activeDemo, setActiveDemo] = useState<DemoScenario | null>(null)
 
   const t = dict[lang]
   const activeCourse =
@@ -67,6 +73,20 @@ export default function App() {
 
   const updateNote = (val: string) => {
     setProblemNotes((prev) => ({ ...prev, [activeModule.id]: val }))
+  }
+
+  const startDemoScenario = (scenario: DemoScenario) => {
+    setCourseId(scenario.courseId)
+    setActiveModuleByCourse((prev) => ({ ...prev, [scenario.courseId]: scenario.moduleId }))
+    setProblemNotes((prev) => ({ ...prev, [scenario.moduleId]: scenario.problemText[lang] }))
+    setActiveDemo(scenario)
+  }
+
+  const startCurrentModuleDemo = () => {
+    const match =
+      demoCatalog.scenarios.find((s) => s.moduleId === activeModule.id) ??
+      demoCatalog.scenarios[0]
+    startDemoScenario(match)
   }
 
   const renderActiveSolver = () => {
@@ -118,6 +138,13 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <button
+              onClick={startCurrentModuleDemo}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:from-amber-400 hover:to-orange-400"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              {lang === 'hr' ? 'Demo mod' : 'Demo Mode'}
+            </button>
             <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium">
               <button
                 onClick={() => setUseFractions(true)}
@@ -207,6 +234,14 @@ export default function App() {
 
         {renderActiveSolver()}
       </main>
+
+      <DemoPlayerBar
+        lang={lang}
+        scenarios={demoCatalog.scenarios}
+        activeScenario={activeDemo}
+        onClose={() => setActiveDemo(null)}
+        onSelectScenario={startDemoScenario}
+      />
     </div>
   )
 }
