@@ -27,4 +27,22 @@ export interface SimplexResponse {
   has_alternative_optima: boolean
   is_degenerate: boolean
   steps: SimplexStep[]
+  dual?: DualAnalysis | null
+}
+
+export type DualVarSign = '>= 0' | '<= 0' | 'free'
+
+export interface DualConstraint {
+  coeffs: FormattedNumber[]
+  op: ConstraintOp
+  rhs: FormattedNumber
+}
+
+export interface DualAnalysis {
+  dual_sense: 'max' | 'min'
+  dual_objective: FormattedNumber[]
+  dual_constraints: DualConstraint[]
+  dual_var_signs: DualVarSign[]
+  shadow_prices: Record<string, FormattedNumber> | null
+  dual_optimal_value: FormattedNumber | null
 }

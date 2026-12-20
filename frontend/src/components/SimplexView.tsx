@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AlertTriangle, CheckCircle2, Minus, Play, Plus, Sparkles } from 'lucide-react'
 import { dict, type Lang } from '../i18n'
 import type { ConstraintOp, ObjectiveSense, SimplexResponse } from '../types/simplex'
+import { DualAnalysisCard } from './DualAnalysisCard'
 import { MathTex } from './MathTex'
 
 interface Props {
@@ -309,6 +310,10 @@ export function SimplexView({ lang, useFractions }: Props) {
               <p className="text-xs font-medium text-slate-600">{t.degenerate}</p>
             )}
           </div>
+
+          {result.dual && (
+            <DualAnalysisCard dual={result.dual} lang={lang} useFractions={useFractions} />
+          )}
 
           <div className="space-y-5">
             {result.steps.map((step, idx) => (

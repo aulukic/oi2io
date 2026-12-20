@@ -5,6 +5,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from app.core.duality import DualVarSign, build_and_solve_dual
 from app.core.fraction_utils import parse_fraction, to_decimal, to_latex
 from app.core.simplex import solve_simplex
 from app.core.simplex_types import ConstraintOp, ObjectiveSense, SimplexProblem, SimplexStatus
@@ -42,6 +43,21 @@ class SimplexStepResponse(BaseModel):
     note_key: str
 
 
+class DualConstraintResponse(BaseModel):
+    coeffs: list[FormattedNumber]
+    op: ConstraintOp
+    rhs: FormattedNumber
+
+
+class DualAnalysisResponse(BaseModel):
+    dual_sense: ObjectiveSense
+    dual_objective: list[FormattedNumber]
+    dual_constraints: list[DualConstraintResponse]
+    dual_var_signs: list[DualVarSign]
+    shadow_prices: dict[str, FormattedNumber] | None
+    dual_optimal_value: FormattedNumber | None
+
+
 class SimplexResponse(BaseModel):
     status: SimplexStatus
     optimal_value: FormattedNumber | None
@@ -49,6 +65,7 @@ class SimplexResponse(BaseModel):
     has_alternative_optima: bool
     is_degenerate: bool
     steps: list[SimplexStepResponse]
+    dual: DualAnalysisResponse | None = None
 
 
 def _fmt(val: Fraction) -> FormattedNumber:
@@ -67,6 +84,30 @@ def _solve_cached(payload_json: str) -> SimplexResponse:
         var_names=req.var_names,
     )
     res = solve_simplex(problem)
+    dual = build_and_solve_dual(problem, solve_values=(res.status == "optimal"))
+
+    dual_resp = DualAnalysisResponse(
+        dual_sense=dual.dual_sense,
+        dual_objective=[_fmt(v) for v in dual.dual_objective],
+        dual_constraints=[
+            DualConstraintResponse(
+                coeffs=[_fmt(v) for v in dc.coeffs],
+                op=dc.op,
+                rhs=_fmt(dc.rhs),
+            )
+            for dc in dual.dual_constraints
+        ],
+        dual_var_signs=dual.dual_var_signs,
+        shadow_prices=(
+            {k: _fmt(v) for k, v in dual.shadow_prices.items()}
+            if dual.shadow_prices is not None
+            else None
+        ),
+        dual_optimal_value=(
+            _fmt(dual.dual_optimal_value) if dual.dual_optimal_value is not None else None
+        ),
+    )
+
     return SimplexResponse(
         status=res.status,
         optimal_value=_fmt(res.optimal_value) if res.optimal_value is not None else None,
@@ -88,6 +129,7 @@ def _solve_cached(payload_json: str) -> SimplexResponse:
             )
             for s in res.steps
         ],
+        dual=dual_resp,
     )
 
 
