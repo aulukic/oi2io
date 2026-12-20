@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.graphical import router as graphical_router
 from app.api.simplex import router as simplex_router
 
 app = FastAPI(
@@ -18,6 +19,7 @@ app.add_middleware(
 )
 
 app.include_router(simplex_router)
+app.include_router(graphical_router)
 
 
 @app.get("/api/health")

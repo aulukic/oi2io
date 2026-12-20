@@ -1,14 +1,19 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { BookOpen, Calculator, GitBranch, Grid3X3, LineChart, Truck } from 'lucide-react'
+const GraphicalView = lazy(() =>
+  import('./components/GraphicalView').then((m) => ({ default: m.GraphicalView })),
+)
 import { SimplexView } from './components/SimplexView'
 import { dict, type Lang } from './i18n'
 
 type Course = 'intro' | 'advanced'
+type IntroMethod = 'simplex' | 'graphical'
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('hr')
   const [useFractions, setUseFractions] = useState(true)
   const [course, setCourse] = useState<Course>('intro')
+  const [method, setMethod] = useState<IntroMethod>('simplex')
   const t = dict[lang]
 
   return (
@@ -101,14 +106,28 @@ export default function App() {
 
           {course === 'intro' && (
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 py-1.5 text-white shadow-xs">
+              <button
+                onClick={() => setMethod('simplex')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
+                  method === 'simplex'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
+                }`}
+              >
                 <Grid3X3 className="h-3.5 w-3.5" />
                 {t.simplex}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-slate-400 ring-1 ring-slate-200">
+              </button>
+              <button
+                onClick={() => setMethod('graphical')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
+                  method === 'graphical'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
+                }`}
+              >
                 <LineChart className="h-3.5 w-3.5" />
                 {t.graphical}
-              </span>
+              </button>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-slate-400 ring-1 ring-slate-200">
                 <Truck className="h-3.5 w-3.5" />
                 {t.transport}
@@ -118,7 +137,19 @@ export default function App() {
         </div>
 
         {course === 'intro' ? (
-          <SimplexView lang={lang} useFractions={useFractions} />
+          method === 'simplex' ? (
+            <SimplexView lang={lang} useFractions={useFractions} />
+          ) : (
+            <Suspense
+              fallback={
+                <div className="paper-sheet rounded-2xl p-10 text-center text-sm text-slate-500">
+                  {lang === 'hr' ? 'Učitavanje grafičkog prikaza...' : 'Loading graphical view...'}
+                </div>
+              }
+            >
+              <GraphicalView lang={lang} useFractions={useFractions} />
+            </Suspense>
+          )
         ) : (
           <div className="paper-sheet rounded-2xl p-12 text-center">
             <GitBranch className="mx-auto mb-3 h-8 w-8 text-slate-300" />

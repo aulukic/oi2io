@@ -123,6 +123,7 @@ def test_oracle_against_scipy_highs(
         A_eq=a_eq or None,
         b_eq=b_eq or None,
         method="highs",
+        options={"presolve": False},
     )
 
     if sp_res.status == 0:
