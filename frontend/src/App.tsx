@@ -5,13 +5,14 @@ const GraphicalView = lazy(() =>
 )
 import { SimplexView } from './components/SimplexView'
 import { AssignmentView } from './components/AssignmentView'
+import { BranchAndBoundView } from './components/BranchAndBoundView'
 import { CpmView } from './components/CpmView'
 import { TransportView } from './components/TransportView'
 import { dict, type Lang } from './i18n'
 
 type Course = 'intro' | 'advanced'
 type IntroMethod = 'simplex' | 'graphical' | 'transport'
-type AdvMethod = 'cpm' | 'assignment'
+type AdvMethod = 'cpm' | 'assignment' | 'bb'
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('hr')
@@ -189,17 +190,26 @@ export default function App() {
                 <Grid3X3 className="h-3.5 w-3.5" />
                 {lang === 'hr' ? 'Mađarska metoda' : 'Hungarian Method'}
               </button>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-slate-400 ring-1 ring-slate-200">
-                {lang === 'hr' ? 'Branch & Bound (uskoro)' : 'Branch & Bound (soon)'}
-              </span>
+              <button
+                onClick={() => setAdvMethod('bb')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
+                  advMethod === 'bb'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
+                }`}
+              >
+                Branch & Bound
+              </button>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-slate-400 ring-1 ring-slate-200">
                 {lang === 'hr' ? 'Teorija igara (uskoro)' : 'Game Theory (soon)'}
               </span>
             </div>
             {advMethod === 'cpm' ? (
               <CpmView lang={lang} useFractions={useFractions} />
-            ) : (
+            ) : advMethod === 'assignment' ? (
               <AssignmentView lang={lang} useFractions={useFractions} />
+            ) : (
+              <BranchAndBoundView lang={lang} useFractions={useFractions} />
             )}
           </div>
         )}
