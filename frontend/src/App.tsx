@@ -4,6 +4,7 @@ const GraphicalView = lazy(() =>
   import('./components/GraphicalView').then((m) => ({ default: m.GraphicalView })),
 )
 import { SimplexView } from './components/SimplexView'
+import { CpmView } from './components/CpmView'
 import { TransportView } from './components/TransportView'
 import { dict, type Lang } from './i18n'
 
@@ -161,10 +162,7 @@ export default function App() {
             </Suspense>
           )
         ) : (
-          <div className="paper-sheet rounded-2xl p-12 text-center">
-            <GitBranch className="mx-auto mb-3 h-8 w-8 text-slate-300" />
-            <p className="text-sm font-medium text-slate-500">{t.cpm}</p>
-          </div>
+          <CpmView lang={lang} useFractions={useFractions} />
         )}
       </main>
     </div>
