@@ -4,10 +4,11 @@ const GraphicalView = lazy(() =>
   import('./components/GraphicalView').then((m) => ({ default: m.GraphicalView })),
 )
 import { SimplexView } from './components/SimplexView'
+import { TransportView } from './components/TransportView'
 import { dict, type Lang } from './i18n'
 
 type Course = 'intro' | 'advanced'
-type IntroMethod = 'simplex' | 'graphical'
+type IntroMethod = 'simplex' | 'graphical' | 'transport'
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('hr')
@@ -128,10 +129,17 @@ export default function App() {
                 <LineChart className="h-3.5 w-3.5" />
                 {t.graphical}
               </button>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-slate-400 ring-1 ring-slate-200">
+              <button
+                onClick={() => setMethod('transport')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
+                  method === 'transport'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
+                }`}
+              >
                 <Truck className="h-3.5 w-3.5" />
                 {t.transport}
-              </span>
+              </button>
             </div>
           )}
         </div>
@@ -139,6 +147,8 @@ export default function App() {
         {course === 'intro' ? (
           method === 'simplex' ? (
             <SimplexView lang={lang} useFractions={useFractions} />
+          ) : method === 'transport' ? (
+            <TransportView lang={lang} useFractions={useFractions} />
           ) : (
             <Suspense
               fallback={
