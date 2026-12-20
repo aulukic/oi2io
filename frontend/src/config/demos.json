@@ -15,10 +15,34 @@
       "endpoint": "/api/simplex/solve",
       "payload": {
         "sense": "max",
-        "c": ["3", "5"],
-        "a_matrix": [["1", "0"], ["0", "2"], ["3", "2"]],
-        "ops": ["<=", "<=", "<="],
-        "b": ["4", "12", "18"]
+        "c": [
+          "3",
+          "5"
+        ],
+        "a_matrix": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "2"
+          ],
+          [
+            "3",
+            "2"
+          ]
+        ],
+        "ops": [
+          "<=",
+          "<=",
+          "<="
+        ],
+        "b": [
+          "4",
+          "12",
+          "18"
+        ]
       },
       "expectedSummary": {
         "hr": "Z* = 36 (x₁ = 2, x₂ = 6) · Cijene u sjeni: y₁* = 0, y₂* = 3/2, y₃* = 1",
@@ -26,7 +50,7 @@
       },
       "steps": [
         {
-          "delayMs": 1800,
+          "delayMs": 5500,
           "phase": "read",
           "thought": {
             "hr": "Čitamo zadatak: imamo MAX problem s 2 varijable i 3 ograničenja tipa ≤ (dodajemo dopunske varijable s₁, s₂, s₃).",
@@ -34,23 +58,23 @@
           }
         },
         {
-          "delayMs": 1200,
+          "delayMs": 2640,
           "phase": "focus",
           "thought": {
-            "hr": "U Z-retku je -5 najnegativniji koeficijent → x₂ ulazi u bazu. Najmanji omjer je 12/2 = 6 → izlazi s₂.",
-            "en": "In Z-row, -5 is most negative → x₂ enters basis. Smallest ratio is 12/2 = 6 → s₂ leaves."
+            "hr": "Po Blandovom pravilu biramo prvu varijablu s negativnim koeficijentom u Z-retku (-3) → x₁ ulazi u bazu, a s₁ izlazi (omjer 4/1 = 4).",
+            "en": "By Bland’s rule, we pick the first variable with a negative reduced cost (-3) → x₁ enters the basis and s₁ leaves (ratio 4/1 = 4)."
           }
         },
         {
-          "delayMs": 1500,
+          "delayMs": 3300,
           "phase": "solve",
           "thought": {
-            "hr": "Nakon pivotiranja u Z-retku još je -3 < 0 → x₁ ulazi, a s₃ izlazi (omjer 6/3 = 2). Svi koeficijenti postaju ≥ 0!",
-            "en": "After pivoting, -3 < 0 remains → x₁ enters and s₃ leaves (ratio 6/3 = 2). All reduced costs become ≥ 0!"
+            "hr": "Zatim u bazu ulazi x₂ (izlazi s₃), a u zadnjem pivotiranju vraća se s₁ (izlazi s₂). Svi koeficijenti u Z-retku postaju ≥ 0!",
+            "en": "Next x₂ enters (s₃ leaves), and in the final pivot s₁ re-enters (s₂ leaves). All Z-row reduced costs become ≥ 0!"
           }
         },
         {
-          "delayMs": 2200,
+          "delayMs": 4840,
           "phase": "aha",
           "thought": {
             "hr": "Optimum je Z* = 36 za (2, 6). Pogon 1 ima neiskorišten kapacitet (y₁* = 0), pa se isplati ulagati samo u Pogon 2 (y₂* = 3/2) i Pogon 3 (y₃* = 1).",
@@ -74,10 +98,28 @@
       "endpoint": "/api/graphical/solve",
       "payload": {
         "sense": "max",
-        "c": ["3", "2"],
-        "a_matrix": [["1", "1"], ["2", "1"]],
-        "ops": ["<=", "<="],
-        "b": ["4", "5"]
+        "c": [
+          "3",
+          "2"
+        ],
+        "a_matrix": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1"
+          ]
+        ],
+        "ops": [
+          "<=",
+          "<="
+        ],
+        "b": [
+          "4",
+          "5"
+        ]
       },
       "expectedSummary": {
         "hr": "Z* = 9 u vrhu (x₁ = 1, x₂ = 3)",
@@ -85,7 +127,7 @@
       },
       "steps": [
         {
-          "delayMs": 1700,
+          "delayMs": 5500,
           "phase": "read",
           "thought": {
             "hr": "Crtamo pravce ograničenja u prvom kvadrantu (x₁ ≥ 0, x₂ ≥ 0) i sjenčamo presjek poluravnina.",
@@ -93,7 +135,7 @@
           }
         },
         {
-          "delayMs": 1300,
+          "delayMs": 2860,
           "phase": "focus",
           "thought": {
             "hr": "Izračunavamo presjeke rubnih pravaca: vrhovi su (0,0), (5/2, 0), (1, 3) i (0, 4).",
@@ -101,7 +143,7 @@
           }
         },
         {
-          "delayMs": 2000,
+          "delayMs": 4400,
           "phase": "aha",
           "thought": {
             "hr": "Pomičući pravac funkcije cilja Z = 3x₁ + 2x₂ u smjeru gradijenta, zadnja točka koju dodiruje je vrh (1, 3) sa Z* = 9.",
@@ -124,18 +166,42 @@
       },
       "endpoint": "/api/transport/solve",
       "payload": {
-        "supply": ["20", "30", "25"],
-        "demand": ["10", "35", "30"],
-        "costs": [["8", "6", "10"], ["9", "12", "13"], ["14", "9", "16"]],
+        "supply": [
+          "20",
+          "30",
+          "25"
+        ],
+        "demand": [
+          "10",
+          "35",
+          "30"
+        ],
+        "costs": [
+          [
+            "8",
+            "6",
+            "10"
+          ],
+          [
+            "9",
+            "12",
+            "13"
+          ],
+          [
+            "14",
+            "9",
+            "16"
+          ]
+        ],
         "initial_method": "vam"
       },
       "expectedSummary": {
-        "hr": "Minimalni ukupni trošak Z* = 715 (uravnotežen model)",
-        "en": "Minimum total cost Z* = 715 (balanced model)"
+        "hr": "Minimalni ukupni trošak Z* = 735 (uravnotežen model)",
+        "en": "Minimum total cost Z* = 735 (balanced model)"
       },
       "steps": [
         {
-          "delayMs": 1700,
+          "delayMs": 5500,
           "phase": "read",
           "thought": {
             "hr": "Prvo provjeravamo ravnotežu: ∑aᵢ = 75 i ∑bⱼ = 75. Problem je uravnotežen — ne treba fiktivno skladište ni trgovina.",
@@ -143,7 +209,7 @@
           }
         },
         {
-          "delayMs": 1400,
+          "delayMs": 3080,
           "phase": "focus",
           "thought": {
             "hr": "Vogelova metoda (VAM) računa kazne (razlike dva najmanja troška) i brzo daje kvalitetan početni raspored.",
@@ -151,11 +217,11 @@
           }
         },
         {
-          "delayMs": 2100,
+          "delayMs": 4620,
           "phase": "aha",
           "thought": {
-            "hr": "MODI potencijali uᵢ + vⱼ provjeravaju svaku praznu ćeliju. Kad su sve relativne cijene cᵢⱼ - (uᵢ + vⱼ) ≥ 0, plan s troškom 715 je dokazano optimalan.",
-            "en": "MODI potentials uᵢ + vⱼ test every empty cell. Once all reduced costs cᵢⱼ - (uᵢ + vⱼ) ≥ 0, total cost 715 is proven optimal."
+            "hr": "MODI potencijali uᵢ + vⱼ provjeravaju svaku praznu ćeliju. Kad su sve relativne cijene cᵢⱼ - (uᵢ + vⱼ) ≥ 0, plan s troškom 735 je dokazano optimalan.",
+            "en": "MODI potentials uᵢ + vⱼ test every empty cell. Once all reduced costs cᵢⱼ - (uᵢ + vⱼ) ≥ 0, total cost 735 is proven optimal."
           }
         }
       ]
@@ -176,11 +242,40 @@
       "payload": {
         "mode": "cpm",
         "activities": [
-          {"id": "A", "duration": "3", "predecessors": []},
-          {"id": "B", "duration": "4", "predecessors": ["A"]},
-          {"id": "C", "duration": "2", "predecessors": ["A"]},
-          {"id": "D", "duration": "5", "predecessors": ["B", "C"]},
-          {"id": "E", "duration": "2", "predecessors": ["D"]}
+          {
+            "id": "A",
+            "duration": "3",
+            "predecessors": []
+          },
+          {
+            "id": "B",
+            "duration": "4",
+            "predecessors": [
+              "A"
+            ]
+          },
+          {
+            "id": "C",
+            "duration": "2",
+            "predecessors": [
+              "A"
+            ]
+          },
+          {
+            "id": "D",
+            "duration": "5",
+            "predecessors": [
+              "B",
+              "C"
+            ]
+          },
+          {
+            "id": "E",
+            "duration": "2",
+            "predecessors": [
+              "D"
+            ]
+          }
         ]
       },
       "expectedSummary": {
@@ -189,7 +284,7 @@
       },
       "steps": [
         {
-          "delayMs": 1600,
+          "delayMs": 5500,
           "phase": "read",
           "thought": {
             "hr": "Prolaz unaprijed (Forward Pass): od početka zbrajamo trajanja i za spajanja uzimamo maksimum (ES, EF).",
@@ -197,7 +292,7 @@
           }
         },
         {
-          "delayMs": 1400,
+          "delayMs": 3080,
           "phase": "focus",
           "thought": {
             "hr": "Prolaz unazad (Backward Pass): od kraja oduzimamo trajanja i za grananja uzimamo minimum (LS, LF).",
@@ -205,7 +300,7 @@
           }
         },
         {
-          "delayMs": 2000,
+          "delayMs": 4400,
           "phase": "aha",
           "thought": {
             "hr": "Aktivnosti A, B, D i E imaju ukupnu rezervu TF = 0 — svako njihovo kašnjenje direktno produžuje projekt (14 dana), dok C ima 2 dana rezerve.",
@@ -230,10 +325,30 @@
       "payload": {
         "sense": "min",
         "matrix": [
-          ["9", "2", "7", "8"],
-          ["6", "4", "3", "7"],
-          ["5", "8", "1", "8"],
-          ["7", "6", "9", "4"]
+          [
+            "9",
+            "2",
+            "7",
+            "8"
+          ],
+          [
+            "6",
+            "4",
+            "3",
+            "7"
+          ],
+          [
+            "5",
+            "8",
+            "1",
+            "8"
+          ],
+          [
+            "7",
+            "6",
+            "9",
+            "4"
+          ]
         ]
       },
       "expectedSummary": {
@@ -242,7 +357,7 @@
       },
       "steps": [
         {
-          "delayMs": 1600,
+          "delayMs": 5500,
           "phase": "read",
           "thought": {
             "hr": "Matrica je kvadratna (4×4) i tražimo MIN — krećemo odmah s redukcijom redaka (oduzimamo minimum svakog retka).",
@@ -250,7 +365,7 @@
           }
         },
         {
-          "delayMs": 1400,
+          "delayMs": 3080,
           "phase": "focus",
           "thought": {
             "hr": "Nakon redukcije stupaca pokrivamo sve nule minimalnim brojem linija. Ako je broj linija < 4, korigiramo nepokrivene elemente.",
@@ -258,7 +373,7 @@
           }
         },
         {
-          "delayMs": 2000,
+          "delayMs": 4400,
           "phase": "aha",
           "thought": {
             "hr": "Čim imamo 4 nezavisne nule (po jednu u svakom retku i stupcu), dobivamo optimalan raspored sa zbrojem Z* = 13.",
@@ -282,10 +397,27 @@
       "endpoint": "/api/bb/solve",
       "payload": {
         "sense": "max",
-        "objective": ["5", "4"],
+        "objective": [
+          "5",
+          "4"
+        ],
         "constraints": [
-          {"coeffs": ["1", "1"], "op": "<=", "rhs": "5"},
-          {"coeffs": ["10", "6"], "op": "<=", "rhs": "45"}
+          {
+            "coeffs": [
+              "1",
+              "1"
+            ],
+            "op": "<=",
+            "rhs": "5"
+          },
+          {
+            "coeffs": [
+              "10",
+              "6"
+            ],
+            "op": "<=",
+            "rhs": "45"
+          }
         ]
       },
       "expectedSummary": {
@@ -294,7 +426,7 @@
       },
       "steps": [
         {
-          "delayMs": 1700,
+          "delayMs": 5500,
           "phase": "read",
           "thought": {
             "hr": "U korijenu (#0) rješavamo LP relaksaciju bez uvjeta cjelobrojnosti — dobivamo x₁ = 15/4 = 3.75 i x₂ = 5/4 = 1.25 (Z = 95/4 = 23.75).",
@@ -302,7 +434,7 @@
           }
         },
         {
-          "delayMs": 1500,
+          "delayMs": 3300,
           "phase": "focus",
           "thought": {
             "hr": "Grananje po necjelobrojnoj varijabli x₁: otvaramo lijevu granu x₁ ≤ 3 i desnu granu x₁ ≥ 4.",
@@ -310,7 +442,7 @@
           }
         },
         {
-          "delayMs": 2100,
+          "delayMs": 4620,
           "phase": "aha",
           "thought": {
             "hr": "Lijeva grana (x₁ ≤ 3) odmah daje cjelobrojno rješenje (3, 2) sa Z* = 23, a grana x₁ ≥ 4 ima manju LP među (22.5) pa se odsijeca!",
@@ -333,7 +465,20 @@
       },
       "endpoint": "/api/game-theory/solve",
       "payload": {
-        "matrix": [["3", "1"], ["0", "4"], ["0", "1"]]
+        "matrix": [
+          [
+            "3",
+            "1"
+          ],
+          [
+            "0",
+            "4"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ]
       },
       "expectedSummary": {
         "hr": "v = 2 · p = (2/3, 1/3, 0) · q = (1/2, 1/2)",
@@ -341,7 +486,7 @@
       },
       "steps": [
         {
-          "delayMs": 1600,
+          "delayMs": 5500,
           "phase": "read",
           "thought": {
             "hr": "Provjeravamo sedlastu točku: donja vrijednost max(min) = 1 ≠ gornja vrijednost min(max) = 3 → nema čiste strategije.",
@@ -349,7 +494,7 @@
           }
         },
         {
-          "delayMs": 1500,
+          "delayMs": 3300,
           "phase": "focus",
           "thought": {
             "hr": "Redak A₃ = (0, 1) je u svakom stupcu ≤ od A₁ = (3, 1) → A₃ je dominiran i brišemo ga! Igra se svodi na 2×2 matricu.",
@@ -357,7 +502,7 @@
           }
         },
         {
-          "delayMs": 2100,
+          "delayMs": 4620,
           "phase": "aha",
           "thought": {
             "hr": "Mješovite strategije p = (2/3, 1/3, 0) i q = (1/2, 1/2) jamče točnu Minimax vrijednost igre v = 2 bez obzira na potez protivnika.",

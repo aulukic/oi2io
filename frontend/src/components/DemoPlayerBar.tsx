@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   CheckCircle2,
   FastForward,
@@ -33,46 +33,83 @@ interface TourStep {
 const TOUR_STEPS: TourStep[] = [
   {
     selector: '[data-tour="header-controls"]',
-    delayMs: 3200,
+    delayMs: 5500,
     title: { hr: '1/3 · Zaglavlje i postavke prikaza', en: '1/3 · Header & Display Controls' },
     thought: {
-      hr: 'U gornjem desnom kutu birate egzaktni prikaz razlomaka (KaTeX) ili decimala te jezik sučelja (HR / EN).',
-      en: 'In the top right, toggle exact fractions (KaTeX) vs. decimals and switch interface language (HR / EN).',
+      hr: 'U gornjem desnom kutu birate egzaktni prikaz razlomaka (KaTeX) ili decimala, izvoz (PDF/TeX/MD) te jezik (HR / EN).',
+      en: 'In the top right, toggle exact fractions (KaTeX) vs. decimals, export (PDF/TeX/MD), and language (HR / EN).',
     },
   },
   {
     selector: '[data-tour="course-nav"]',
-    delayMs: 3500,
+    delayMs: 5800,
     title: { hr: '2/3 · Kolegiji i 7 metoda', en: '2/3 · Courses & 7 Methods' },
     thought: {
-      hr: 'Aplikacija je podijeljena na Uvod u OI (Simpleks, Grafička, Transport) i Naprednu OI (CPM/PERT, Mađarska, Branch & Bound, Teorija igara).',
-      en: 'Organized into Intro to OR (Simplex, Graphical, Transport) and Advanced OR (CPM/PERT, Hungarian, Branch & Bound, Game Theory).',
+      hr: 'Uvod u OI (Simpleks, Grafička, Transport) i Napredna OI (CPM/PERT, Mađarska, Branch & Bound, Teorija igara).',
+      en: 'Intro to OR (Simplex, Graphical, Transport) and Advanced OR (CPM/PERT, Hungarian, Branch & Bound, Game Theory).',
     },
   },
   {
     selector: '[data-tour="problem-box"]',
-    delayMs: 3200,
-    title: { hr: '3/3 · Uredljivi okvir zadatka', en: '3/3 · Editable Problem Statement' },
+    delayMs: 5500,
+    title: { hr: '3/3 · Rješavanje na papiru (7/7)', en: '3/3 · Paper-Style Solving (7/7)' },
     thought: {
-      hr: 'Ovdje možete upisati ili zalijepiti tekst vlastitog zadatka. Krećemo s automatskim rješavanjem svih 7 modula!',
-      en: 'Paste or edit your own assignment text here. Now starting automatic solving across all 7 modules!',
+      hr: 'Krećemo s potpunim hands-free rješavanjem svih 7 modula — korak po korak, tempom studenta na papiru!',
+      en: 'Starting full hands-free solving across all 7 modules — step by step, at a student-on-paper pace!',
     },
   },
 ]
 
-function triggerSolveButton() {
+function clearPaperHighlights() {
+  document.querySelectorAll('.paper-step-active, .paper-step-dimmed').forEach((el) => {
+    el.classList.remove('paper-step-active', 'paper-step-dimmed')
+  })
+}
+
+function getAllSheets(): HTMLElement[] {
+  const mainEl = document.querySelector('main')
+  return mainEl ? Array.from(mainEl.querySelectorAll<HTMLElement>('.paper-sheet')) : []
+}
+
+function getResultSheets(baselineCount: number): HTMLElement[] {
+  const all = getAllSheets()
+  if (all.length > baselineCount) return all.slice(baselineCount)
+  return all.length > 1 ? all.slice(1) : all
+}
+
+function clickSolveAndWait(onReady: (count: number) => void, attempt = 0) {
   const mainEl = document.querySelector('main')
   if (!mainEl) return
-  const buttons = Array.from(mainEl.querySelectorAll('button'))
-  const solveBtn = buttons.find((b) =>
-    /riješi|solve/i.test(b.textContent ?? '') && !b.disabled,
+
+  const primaryBtn = mainEl.querySelector<HTMLButtonElement>(
+    'button[class*="from-indigo-600"]:not(:disabled)',
   )
-  if (solveBtn) {
-    solveBtn.click()
-    window.setTimeout(() => {
-      window.scrollBy({ top: 320, behavior: 'smooth' })
-    }, 550)
+  const fallbackBtn = Array.from(mainEl.querySelectorAll('button')).find(
+    (b) =>
+      /riješi|solve|izračunaj|pokreni|nacrtaj|compute|run/i.test(b.textContent ?? '') &&
+      !b.disabled,
+  )
+  const solveBtn = primaryBtn ?? fallbackBtn
+
+  if (!solveBtn) {
+    if (attempt < 15) window.setTimeout(() => clickSolveAndWait(onReady, attempt + 1), 250)
+    return
   }
+
+  const baselineCount = getAllSheets().length
+  solveBtn.click()
+
+  let polls = 0
+  const poll = () => {
+    polls += 1
+    const all = getAllSheets()
+    if (all.length > baselineCount || polls >= 20) {
+      onReady(getResultSheets(baselineCount).length)
+    } else {
+      window.setTimeout(poll, 250)
+    }
+  }
+  window.setTimeout(poll, 350)
 }
 
 export function DemoPlayerBar({
@@ -82,20 +119,35 @@ export function DemoPlayerBar({
   onClose,
   onSelectScenario,
 }: Props) {
-  // phase: 'tour' (uvodni obilazak) | 'solve' (rješavanje modula) | 'done'
   const [phase, setPhase] = useState<'tour' | 'solve' | 'done'>('tour')
   const [tourIdx, setTourIdx] = useState(0)
-  const [stepState, setStepState] = useState<{ id: string; idx: number }>({ id: '', idx: 0 })
+  const [sheetState, setSheetState] = useState<{
+    id: string
+    idx: number
+    count: number
+    baseline: number
+  }>({ id: '', idx: -1, count: 0, baseline: 1 })
   const [paused, setPaused] = useState(false)
   const [autoAdvance, setAutoAdvance] = useState(true)
   const [speed, setSpeed] = useState<Speed>(1)
   const [selfTestResults, setSelfTestResults] = useState<Record<string, 'ok' | 'err'> | null>(null)
   const [testingAll, setTestingAll] = useState(false)
+  const solvedScenarioRef = useRef<string>('')
 
   const scenarioId = activeScenario?.id ?? ''
-  const stepIdx = stepState.id === scenarioId ? stepState.idx : 0
+  const sheetIdx = sheetState.id === scenarioId ? sheetState.idx : -1
+  const sheetCount = sheetState.id === scenarioId ? sheetState.count : 0
+  const sheetBaseline = sheetState.id === scenarioId ? sheetState.baseline : 1
 
-  // Vizualno isticanje elemenata tijekom uvodnog obilaska
+  useEffect(() => {
+    clearPaperHighlights()
+    if (!activeScenario) return
+    solvedScenarioRef.current = ''
+    if (phase === 'solve') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }, [scenarioId, activeScenario, phase])
+
   useEffect(() => {
     if (!activeScenario || phase !== 'tour') return
     const currentTour = TOUR_STEPS[tourIdx]
@@ -109,17 +161,27 @@ export function DemoPlayerBar({
     }
   }, [activeScenario, phase, tourIdx])
 
-  // Automatski klik na gumb "Riješi" kad uđemo u korak 1 svakog modula
   useEffect(() => {
     if (!activeScenario || phase !== 'solve') return
-    if (stepIdx === 0) {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    } else if (stepIdx === 1) {
-      triggerSolveButton()
-    }
-  }, [activeScenario, phase, stepIdx])
+    clearPaperHighlights()
+    if (sheetIdx < 0) return
 
-  // Glavni tajmer za ljudski tempo (obilazak + automatski prijelaz između modula)
+    const sheets = getResultSheets(sheetBaseline)
+    if (sheets.length === 0) return
+
+    const safeIdx = Math.min(sheetIdx, sheets.length - 1)
+    sheets.forEach((el, i) => {
+      if (i === safeIdx) {
+        el.classList.add('paper-step-active')
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      } else {
+        el.classList.add('paper-step-dimmed')
+      }
+    })
+
+    return () => clearPaperHighlights()
+  }, [activeScenario, phase, sheetIdx, sheetCount, sheetBaseline])
+
   useEffect(() => {
     if (!activeScenario || paused || phase === 'done') return
 
@@ -130,53 +192,95 @@ export function DemoPlayerBar({
           setTourIdx((prev) => prev + 1)
         } else {
           setPhase('solve')
-          setStepState({ id: activeScenario.id, idx: 0 })
+          setSheetState({ id: activeScenario.id, idx: -1, count: 0, baseline: getAllSheets().length })
         }
       }, delay)
       return () => window.clearTimeout(timer)
     }
 
-    const currentStep = activeScenario.steps[stepIdx]
-    const delay = Math.round((currentStep?.delayMs ?? 2000) / speed)
+    if (sheetIdx === -1) {
+      const readDelay = Math.round((activeScenario.steps[0]?.delayMs ?? 5500) / speed)
+      const timer = window.setTimeout(() => {
+        if (solvedScenarioRef.current !== activeScenario.id) {
+          solvedScenarioRef.current = activeScenario.id
+          const baseline = getAllSheets().length
+          clickSolveAndWait((count) => {
+            setSheetState({ id: activeScenario.id, idx: 0, count, baseline })
+          })
+        }
+      }, readDelay)
+      return () => window.clearTimeout(timer)
+    }
+
+    const totalSheets = Math.max(sheetCount, 1)
+    const isLastSheet = sheetIdx >= totalSheets - 1
+    // Ljudski tempo za OBS: ~5s po tablici/koraku, ~7s za završni rezultat
+    const baseMs = isLastSheet ? 7000 : 5000
+    const delay = Math.round(baseMs / speed)
+
     const timer = window.setTimeout(() => {
-      if (stepIdx < activeScenario.steps.length - 1) {
-        setStepState({ id: activeScenario.id, idx: stepIdx + 1 })
+      if (!isLastSheet) {
+        setSheetState({ id: activeScenario.id, idx: sheetIdx + 1, count: sheetCount, baseline: sheetBaseline })
       } else if (autoAdvance) {
         const curIdx = scenarios.findIndex((s) => s.id === activeScenario.id)
         if (curIdx >= 0 && curIdx < scenarios.length - 1) {
           const next = scenarios[curIdx + 1]
           onSelectScenario(next)
-          setStepState({ id: next.id, idx: 0 })
+          setSheetState({ id: next.id, idx: -1, count: 0, baseline: 1 })
         } else {
+          clearPaperHighlights()
           setPhase('done')
         }
       }
     }, delay)
 
     return () => window.clearTimeout(timer)
-  }, [activeScenario, phase, tourIdx, stepIdx, paused, speed, autoAdvance, scenarios, onSelectScenario])
+  }, [
+    activeScenario,
+    phase,
+    tourIdx,
+    sheetIdx,
+    sheetCount,
+    sheetBaseline,
+    paused,
+    speed,
+    autoAdvance,
+    scenarios,
+    onSelectScenario,
+  ])
 
   if (!activeScenario) return null
 
   const scenarioPos = scenarios.findIndex((s) => s.id === activeScenario.id) + 1
   const currentTour = TOUR_STEPS[tourIdx]
-  const currentStep = activeScenario.steps[stepIdx] ?? activeScenario.steps[0]
-  const isFinalStep = phase === 'solve' && stepIdx === activeScenario.steps.length - 1
+
+  const mappedStepIdx =
+    sheetIdx < 0
+      ? 0
+      : sheetCount <= 1
+        ? activeScenario.steps.length - 1
+        : Math.min(
+            activeScenario.steps.length - 1,
+            Math.round((sheetIdx / Math.max(sheetCount - 1, 1)) * (activeScenario.steps.length - 1)),
+          )
+  const currentStep = activeScenario.steps[mappedStepIdx] ?? activeScenario.steps[0]
+  const isFinalStep = phase === 'solve' && sheetIdx >= Math.max(sheetCount - 1, 0) && sheetCount > 0
 
   const progressPct =
     phase === 'tour'
       ? Math.round(((tourIdx + 1) / TOUR_STEPS.length) * 100)
       : phase === 'done'
         ? 100
-        : Math.round(((stepIdx + 1) / activeScenario.steps.length) * 100)
+        : sheetIdx < 0
+          ? 12
+          : Math.round(((sheetIdx + 1) / Math.max(sheetCount, 1)) * 100)
 
   const handleManualNext = () => {
     if (phase === 'tour') {
-      if (tourIdx < TOUR_STEPS.length - 1) {
-        setTourIdx(tourIdx + 1)
-      } else {
+      if (tourIdx < TOUR_STEPS.length - 1) setTourIdx(tourIdx + 1)
+      else {
         setPhase('solve')
-        setStepState({ id: activeScenario.id, idx: 0 })
+        setSheetState({ id: activeScenario.id, idx: -1, count: 0, baseline: getAllSheets().length })
       }
       return
     }
@@ -184,14 +288,21 @@ export function DemoPlayerBar({
       setPhase('tour')
       setTourIdx(0)
       onSelectScenario(scenarios[0])
+      setSheetState({ id: scenarios[0].id, idx: -1, count: 0, baseline: 1 })
       return
     }
-    if (stepIdx < activeScenario.steps.length - 1) {
-      setStepState({ id: activeScenario.id, idx: stepIdx + 1 })
+    if (sheetIdx < 0) {
+      solvedScenarioRef.current = activeScenario.id
+      const baseline = getAllSheets().length
+      clickSolveAndWait((count) => {
+        setSheetState({ id: activeScenario.id, idx: 0, count, baseline })
+      })
+    } else if (sheetIdx < sheetCount - 1) {
+      setSheetState({ id: activeScenario.id, idx: sheetIdx + 1, count: sheetCount, baseline: sheetBaseline })
     } else {
       const next = scenarios[scenarioPos % scenarios.length]
       onSelectScenario(next)
-      setStepState({ id: next.id, idx: 0 })
+      setSheetState({ id: next.id, idx: -1, count: 0, baseline: 1 })
     }
   }
 
@@ -237,14 +348,18 @@ export function DemoPlayerBar({
                 ? lang === 'hr'
                   ? 'Prezentacija završena (7/7 modula)'
                   : 'Presentation Complete (7/7 modules)'
-                : activeScenario.title[lang]}
+                : `${activeScenario.title[lang]}${
+                    sheetCount > 0 && sheetIdx >= 0
+                      ? ` · ${lang === 'hr' ? 'Korak' : 'Step'} ${sheetIdx + 1}/${sheetCount}`
+                      : ''
+                  }`}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <button
             onClick={() => setAutoAdvance((a) => !a)}
-            title="OBS Auto-Play"
+            title="OBS Hands-Free Auto-Play"
             className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition ${
               autoAdvance
                 ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
@@ -293,7 +408,10 @@ export function DemoPlayerBar({
           </button>
 
           <button
-            onClick={onClose}
+            onClick={() => {
+              clearPaperHighlights()
+              onClose()
+            }}
             aria-label="Close demo"
             className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
           >
@@ -323,8 +441,8 @@ export function DemoPlayerBar({
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>
               {lang === 'hr'
-                ? 'Svih 7 modula je uspješno prikazano i riješeno. Klikni „Dalje“ za ponovno pokretanje.'
-                : 'All 7 modules have been showcased and solved. Click "Next" to replay.'}
+                ? 'Svih 7 modula je uspješno riješeno korak-po-korak. Klikni „Dalje“ za ponovni prikaz.'
+                : 'All 7 modules have been solved step-by-step. Click "Next" to replay.'}
             </span>
           </div>
         ) : (
