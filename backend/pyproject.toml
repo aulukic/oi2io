@@ -9,7 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168.3",
-    "granian>=2.8.10",
+    "granian[reload]>=2.8.10",
     "pydantic>=2.14.4",
 ]
 
@@ -45,3 +45,7 @@ warn_unused_ignores = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`:DeprecationWarning"]
+
+[tool.uv]
+package = false

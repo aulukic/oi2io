@@ -1,122 +1,131 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BookOpen, Calculator, GitBranch, Grid3X3, LineChart, Truck } from 'lucide-react'
+import { SimplexView } from './components/SimplexView'
+import { dict, type Lang } from './i18n'
 
-function App() {
-  const [count, setCount] = useState(0)
+type Course = 'intro' | 'advanced'
+
+export default function App() {
+  const [lang, setLang] = useState<Lang>('hr')
+  const [useFractions, setUseFractions] = useState(true)
+  const [course, setCourse] = useState<Course>('intro')
+  const t = dict[lang]
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-paper-grid text-slate-900">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-sm shadow-indigo-500/30">
+              <Calculator className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg font-bold tracking-tight text-slate-900">oi2io</h1>
+                <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200">
+                  FOI
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">{t.subtitle}</p>
+            </div>
+          </div>
 
-      <div className="ticks"></div>
+          <div className="flex items-center gap-2.5">
+            <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium">
+              <button
+                onClick={() => setUseFractions(true)}
+                className={`rounded-md px-2.5 py-1 transition ${
+                  useFractions ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                {t.fractions}
+              </button>
+              <button
+                onClick={() => setUseFractions(false)}
+                className={`rounded-md px-2.5 py-1 transition ${
+                  !useFractions ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                {t.decimals}
+              </button>
+            </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+            <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
+              <button
+                onClick={() => setLang('hr')}
+                className={`rounded-md px-2.5 py-1 transition ${
+                  lang === 'hr' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                HR
+              </button>
+              <button
+                onClick={() => setLang('en')}
+                className={`rounded-md px-2.5 py-1 transition ${
+                  lang === 'en' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                EN
+              </button>
+            </div>
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="inline-flex rounded-xl bg-white p-1 shadow-xs ring-1 ring-slate-200">
+            <button
+              onClick={() => setCourse('intro')}
+              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                course === 'intro'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`}
+            >
+              <BookOpen className="h-4 w-4" />
+              {t.introCourse}
+            </button>
+            <button
+              onClick={() => setCourse('advanced')}
+              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                course === 'advanced'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`}
+            >
+              <GitBranch className="h-4 w-4" />
+              {t.advCourse}
+            </button>
+          </div>
+
+          {course === 'intro' && (
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 py-1.5 text-white shadow-xs">
+                <Grid3X3 className="h-3.5 w-3.5" />
+                {t.simplex}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-slate-400 ring-1 ring-slate-200">
+                <LineChart className="h-3.5 w-3.5" />
+                {t.graphical}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-slate-400 ring-1 ring-slate-200">
+                <Truck className="h-3.5 w-3.5" />
+                {t.transport}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {course === 'intro' ? (
+          <SimplexView lang={lang} useFractions={useFractions} />
+        ) : (
+          <div className="paper-sheet rounded-2xl p-12 text-center">
+            <GitBranch className="mx-auto mb-3 h-8 w-8 text-slate-300" />
+            <p className="text-sm font-medium text-slate-500">{t.cpm}</p>
+          </div>
+        )}
+      </main>
+    </div>
   )
 }
-
-export default App

@@ -1,10 +1,10 @@
-.PHONY: dev-backend dev-frontend test lint check
+.PHONY: dev fix lint test check precommit
 
-dev-backend:
-	cd backend && uv run granian --interface asgi --reload --host 0.0.0.0 --port 8000 app.main:app
+dev:
+	./scripts/dev.sh
 
-dev-frontend:
-	cd frontend && npm run dev
+fix:
+	cd backend && uv run ruff check --fix . && uv run ruff format .
 
 lint:
 	cd backend && uv run ruff check . && uv run mypy app tests
@@ -15,3 +15,5 @@ test:
 
 check: lint test
 	cd frontend && npm run build
+
+precommit: fix check
