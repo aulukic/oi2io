@@ -53,8 +53,8 @@
           "delayMs": 2200,
           "phase": "aha",
           "thought": {
-            "hr": "AHA! Optimum je Z* = 36 za (2, 6). Pogon 1 ima neiskorišten kapacitet (y₁* = 0), pa se isplati ulagati samo u Pogon 2 (y₂* = 3/2) i Pogon 3 (y₃* = 1).",
-            "en": "AHA! Optimum is Z* = 36 at (2, 6). Plant 1 has unused capacity (y₁* = 0), so only Plant 2 (y₂* = 3/2) and Plant 3 (y₃* = 1) are bottlenecks."
+            "hr": "Optimum je Z* = 36 za (2, 6). Pogon 1 ima neiskorišten kapacitet (y₁* = 0), pa se isplati ulagati samo u Pogon 2 (y₂* = 3/2) i Pogon 3 (y₃* = 1).",
+            "en": "Optimum is Z* = 36 at (2, 6). Plant 1 has unused capacity (y₁* = 0), so only Plant 2 (y₂* = 3/2) and Plant 3 (y₃* = 1) are bottlenecks."
           }
         }
       ]
@@ -104,8 +104,8 @@
           "delayMs": 2000,
           "phase": "aha",
           "thought": {
-            "hr": "AHA! Pomičući pravac funkcije cilja Z = 3x₁ + 2x₂ u smjeru gradijenta, zadnja točka koju dodiruje je vrh (1, 3) sa Z* = 9.",
-            "en": "AHA! Shifting objective line Z = 3x₁ + 2x₂ along the gradient hits its last feasible point at vertex (1, 3) with Z* = 9."
+            "hr": "Pomičući pravac funkcije cilja Z = 3x₁ + 2x₂ u smjeru gradijenta, zadnja točka koju dodiruje je vrh (1, 3) sa Z* = 9.",
+            "en": "Shifting objective line Z = 3x₁ + 2x₂ along the gradient hits its last feasible point at vertex (1, 3) with Z* = 9."
           }
         }
       ]
@@ -154,8 +154,8 @@
           "delayMs": 2100,
           "phase": "aha",
           "thought": {
-            "hr": "AHA! MODI potencijali uᵢ + vⱼ provjeravaju svaku praznu ćeliju. Kad su sve relativne cijene cᵢⱼ - (uᵢ + vⱼ) ≥ 0, plan s troškom 715 je dokazano optimalan.",
-            "en": "AHA! MODI potentials uᵢ + vⱼ test every empty cell. Once all reduced costs cᵢⱼ - (uᵢ + vⱼ) ≥ 0, total cost 715 is proven optimal."
+            "hr": "MODI potencijali uᵢ + vⱼ provjeravaju svaku praznu ćeliju. Kad su sve relativne cijene cᵢⱼ - (uᵢ + vⱼ) ≥ 0, plan s troškom 715 je dokazano optimalan.",
+            "en": "MODI potentials uᵢ + vⱼ test every empty cell. Once all reduced costs cᵢⱼ - (uᵢ + vⱼ) ≥ 0, total cost 715 is proven optimal."
           }
         }
       ]
@@ -208,8 +208,8 @@
           "delayMs": 2000,
           "phase": "aha",
           "thought": {
-            "hr": "AHA! Aktivnosti A, B, D i E imaju ukupnu rezervu TF = 0 — svako njihovo kašnjenje direktno produžuje projekt (14 dana), dok C ima 2 dana rezerve.",
-            "en": "AHA! Activities A, B, D, and E have zero total float (TF = 0) — any delay shifts the 14-day finish, while C has 2 days of slack."
+            "hr": "Aktivnosti A, B, D i E imaju ukupnu rezervu TF = 0 — svako njihovo kašnjenje direktno produžuje projekt (14 dana), dok C ima 2 dana rezerve.",
+            "en": "Activities A, B, D, and E have zero total float (TF = 0) — any delay shifts the 14-day finish, while C has 2 days of slack."
           }
         }
       ]
@@ -261,8 +261,8 @@
           "delayMs": 2000,
           "phase": "aha",
           "thought": {
-            "hr": "AHA! Čim imamo 4 nezavisne nule (po jednu u svakom retku i stupcu), dobivamo optimalan raspored sa zbrojem Z* = 13.",
-            "en": "AHA! Once 4 independent zeros exist (one per row and column), we read off the optimal assignment totaling Z* = 13."
+            "hr": "Čim imamo 4 nezavisne nule (po jednu u svakom retku i stupcu), dobivamo optimalan raspored sa zbrojem Z* = 13.",
+            "en": "Once 4 independent zeros exist (one per row and column), we read off the optimal assignment totaling Z* = 13."
           }
         }
       ]
@@ -313,8 +313,8 @@
           "delayMs": 2100,
           "phase": "aha",
           "thought": {
-            "hr": "AHA! Lijeva grana (x₁ ≤ 3) odmah daje cjelobrojno rješenje (3, 2) sa Z* = 23, a grana x₁ ≥ 4 ima manju LP među (22.5) pa se odsijeca!",
-            "en": "AHA! Left branch (x₁ ≤ 3) immediately yields integer solution (3, 2) with Z* = 23, while x₁ ≥ 4 has bound 22.5 and is pruned!"
+            "hr": "Lijeva grana (x₁ ≤ 3) odmah daje cjelobrojno rješenje (3, 2) sa Z* = 23, a grana x₁ ≥ 4 ima manju LP među (22.5) pa se odsijeca!",
+            "en": "Left branch (x₁ ≤ 3) immediately yields integer solution (3, 2) with Z* = 23, while x₁ ≥ 4 has bound 22.5 and is pruned!"
           }
         }
       ]
@@ -360,8 +360,8 @@
           "delayMs": 2100,
           "phase": "aha",
           "thought": {
-            "hr": "AHA! Mješovite strategije p = (2/3, 1/3, 0) i q = (1/2, 1/2) jamče točnu Minimax vrijednost igre v = 2 bez obzira na potez protivnika.",
-            "en": "AHA! Mixed strategies p = (2/3, 1/3, 0) and q = (1/2, 1/2) guarantee exact Minimax value v = 2 regardless of opponent's play."
+            "hr": "Mješovite strategije p = (2/3, 1/3, 0) i q = (1/2, 1/2) jamče točnu Minimax vrijednost igre v = 2 bez obzira na potez protivnika.",
+            "en": "Mixed strategies p = (2/3, 1/3, 0) and q = (1/2, 1/2) guarantee exact Minimax value v = 2 regardless of opponent's play."
           }
         }
       ]

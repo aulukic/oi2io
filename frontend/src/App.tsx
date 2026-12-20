@@ -2,6 +2,9 @@ import { Suspense, lazy, useState } from 'react'
 import {
   BookOpen,
   Calculator,
+  Download,
+  FileCode2,
+  Printer,
   GitBranch,
   GitFork,
   Grid3X3,
@@ -23,6 +26,7 @@ import { TransportView } from './components/TransportView'
 import { dict, type Lang } from './i18n'
 import type { CourseId, CurriculumConfig, ModuleIcon, ModuleId } from './types/curriculum'
 import type { DemoCatalog, DemoScenario } from './types/demo'
+import { exportAsLatex, exportAsMarkdown, exportAsPdf, getOrientationForModule } from './utils/exportTask'
 
 const GraphicalView = lazy(() =>
   import('./components/GraphicalView').then((m) => ({ default: m.GraphicalView })),
@@ -83,10 +87,7 @@ export default function App() {
   }
 
   const startCurrentModuleDemo = () => {
-    const match =
-      demoCatalog.scenarios.find((s) => s.moduleId === activeModule.id) ??
-      demoCatalog.scenarios[0]
-    startDemoScenario(match)
+    startDemoScenario(demoCatalog.scenarios[0])
   }
 
   const renderActiveSolver = () => {
@@ -120,7 +121,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-paper-grid text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+      <header className="no-print sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-sm shadow-indigo-500/30">
@@ -137,7 +138,48 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div data-tour="header-controls" className="flex items-center gap-2.5">
+            <div className="inline-flex items-center rounded-lg bg-slate-100 p-0.5 text-xs font-medium">
+              <button
+                onClick={() => exportAsPdf(activeModule.id)}
+                title={`PDF (A4 ${getOrientationForModule(activeModule.id)})`}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-slate-700 transition hover:bg-white hover:text-indigo-700"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                PDF
+              </button>
+              <button
+                onClick={() =>
+                  exportAsLatex({
+                    moduleId: activeModule.id,
+                    courseTitle: activeCourse.title[lang],
+                    moduleTitle: activeModule.title[lang],
+                    problemText: problemNotes[activeModule.id] ?? activeModule.problemPlaceholder[lang],
+                  })
+                }
+                title="LaTeX (.tex)"
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-slate-700 transition hover:bg-white hover:text-indigo-700"
+              >
+                <FileCode2 className="h-3.5 w-3.5" />
+                TeX
+              </button>
+              <button
+                onClick={() =>
+                  exportAsMarkdown({
+                    moduleId: activeModule.id,
+                    courseTitle: activeCourse.title[lang],
+                    moduleTitle: activeModule.title[lang],
+                    problemText: problemNotes[activeModule.id] ?? activeModule.problemPlaceholder[lang],
+                  })
+                }
+                title="Markdown (.md)"
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-slate-700 transition hover:bg-white hover:text-indigo-700"
+              >
+                <Download className="h-3.5 w-3.5" />
+                MD
+              </button>
+            </div>
+
             <button
               onClick={startCurrentModuleDemo}
               className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:from-amber-400 hover:to-orange-400"
@@ -187,7 +229,7 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div data-tour="course-nav" className="no-print flex flex-wrap items-center justify-between gap-4">
           <div className="inline-flex rounded-xl bg-white p-1 shadow-xs ring-1 ring-slate-200">
             {curriculum.courses.map((c) => (
               <button
@@ -223,14 +265,14 @@ export default function App() {
           </div>
         </div>
 
-        <ProblemStatementBox
+        <div data-tour="problem-box"><ProblemStatementBox
           lang={lang}
           moduleTitle={activeModule.title[lang]}
           moduleDescription={activeModule.description[lang]}
           placeholder={activeModule.problemPlaceholder[lang]}
           value={problemNotes[activeModule.id] ?? ''}
           onChange={updateNote}
-        />
+        /></div>
 
         {renderActiveSolver()}
       </main>
