@@ -1,27 +1,102 @@
 import { Suspense, lazy, useState } from 'react'
-import { BookOpen, Calculator, GitBranch, Grid3X3, LineChart, Truck } from 'lucide-react'
-const GraphicalView = lazy(() =>
-  import('./components/GraphicalView').then((m) => ({ default: m.GraphicalView })),
-)
-import { SimplexView } from './components/SimplexView'
+import {
+  BookOpen,
+  Calculator,
+  GitBranch,
+  GitFork,
+  Grid3X3,
+  LineChart,
+  Swords,
+  Truck,
+} from 'lucide-react'
+import rawCurriculum from './config/curriculum.json'
 import { AssignmentView } from './components/AssignmentView'
 import { BranchAndBoundView } from './components/BranchAndBoundView'
 import { CpmView } from './components/CpmView'
 import { GameTheoryView } from './components/GameTheoryView'
+import { ProblemStatementBox } from './components/ProblemStatementBox'
+import { SimplexView } from './components/SimplexView'
 import { TransportView } from './components/TransportView'
 import { dict, type Lang } from './i18n'
+import type { CourseId, CurriculumConfig, ModuleIcon, ModuleId } from './types/curriculum'
 
-type Course = 'intro' | 'advanced'
-type IntroMethod = 'simplex' | 'graphical' | 'transport'
-type AdvMethod = 'cpm' | 'assignment' | 'bb' | 'game'
+const GraphicalView = lazy(() =>
+  import('./components/GraphicalView').then((m) => ({ default: m.GraphicalView })),
+)
+
+const curriculum = rawCurriculum as CurriculumConfig
+
+function renderModuleIcon(icon: ModuleIcon) {
+  switch (icon) {
+    case 'table':
+    case 'grid':
+      return <Grid3X3 className="h-3.5 w-3.5" />
+    case 'chart':
+      return <LineChart className="h-3.5 w-3.5" />
+    case 'truck':
+      return <Truck className="h-3.5 w-3.5" />
+    case 'git-branch':
+      return <GitBranch className="h-3.5 w-3.5" />
+    case 'git-fork':
+      return <GitFork className="h-3.5 w-3.5" />
+    case 'swords':
+      return <Swords className="h-3.5 w-3.5" />
+  }
+}
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('hr')
   const [useFractions, setUseFractions] = useState(true)
-  const [course, setCourse] = useState<Course>('intro')
-  const [method, setMethod] = useState<IntroMethod>('simplex')
-  const [advMethod, setAdvMethod] = useState<AdvMethod>('cpm')
+  const [courseId, setCourseId] = useState<CourseId>('intro')
+  const [activeModuleByCourse, setActiveModuleByCourse] = useState<Record<CourseId, ModuleId>>({
+    intro: 'simplex',
+    advanced: 'cpm',
+  })
+  const [problemNotes, setProblemNotes] = useState<Partial<Record<ModuleId, string>>>({})
+
   const t = dict[lang]
+  const activeCourse =
+    curriculum.courses.find((c) => c.id === courseId) ?? curriculum.courses[0]
+  const activeModuleId = activeModuleByCourse[activeCourse.id]
+  const activeModule =
+    activeCourse.modules.find((m) => m.id === activeModuleId) ?? activeCourse.modules[0]
+
+  const selectModule = (modId: ModuleId) => {
+    setActiveModuleByCourse((prev) => ({ ...prev, [activeCourse.id]: modId }))
+  }
+
+  const updateNote = (val: string) => {
+    setProblemNotes((prev) => ({ ...prev, [activeModule.id]: val }))
+  }
+
+  const renderActiveSolver = () => {
+    switch (activeModule.id) {
+      case 'simplex':
+        return <SimplexView lang={lang} useFractions={useFractions} />
+      case 'graphical':
+        return (
+          <Suspense
+            fallback={
+              <div className="paper-sheet rounded-2xl p-10 text-center text-sm text-slate-500">
+                {lang === 'hr' ? 'Učitavanje grafičkog prikaza...' : 'Loading graphical view...'}
+              </div>
+            }
+          >
+            <GraphicalView lang={lang} useFractions={useFractions} />
+          </Suspense>
+        )
+      case 'transport':
+        return <TransportView lang={lang} useFractions={useFractions} />
+      case 'cpm':
+        return <CpmView lang={lang} useFractions={useFractions} />
+      case 'assignment':
+        return <AssignmentView lang={lang} useFractions={useFractions} />
+      case 'bb':
+        return <BranchAndBoundView lang={lang} useFractions={useFractions} />
+      case 'game':
+        return <GameTheoryView lang={lang} useFractions={useFractions} />
+    }
+  }
 
   return (
     <div className="min-h-screen bg-paper-grid text-slate-900">
@@ -87,142 +162,50 @@ export default function App() {
       <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="inline-flex rounded-xl bg-white p-1 shadow-xs ring-1 ring-slate-200">
-            <button
-              onClick={() => setCourse('intro')}
-              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
-                course === 'intro'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-              }`}
-            >
-              <BookOpen className="h-4 w-4" />
-              {t.introCourse}
-            </button>
-            <button
-              onClick={() => setCourse('advanced')}
-              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
-                course === 'advanced'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-              }`}
-            >
-              <GitBranch className="h-4 w-4" />
-              {t.advCourse}
-            </button>
+            {curriculum.courses.map((c) => (
+              <button
+                key={c.id}
+                onClick={() => setCourseId(c.id)}
+                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                  activeCourse.id === c.id
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                {c.id === 'intro' ? <BookOpen className="h-4 w-4" /> : <GitBranch className="h-4 w-4" />}
+                {c.title[lang]}
+              </button>
+            ))}
           </div>
 
-          {course === 'intro' && (
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+            {activeCourse.modules.map((m) => (
               <button
-                onClick={() => setMethod('simplex')}
+                key={m.id}
+                onClick={() => selectModule(m.id)}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
-                  method === 'simplex'
+                  activeModule.id === m.id
                     ? 'bg-indigo-600 text-white shadow-xs'
                     : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
                 }`}
               >
-                <Grid3X3 className="h-3.5 w-3.5" />
-                {t.simplex}
+                {renderModuleIcon(m.icon)}
+                {m.title[lang]}
               </button>
-              <button
-                onClick={() => setMethod('graphical')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
-                  method === 'graphical'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                <LineChart className="h-3.5 w-3.5" />
-                {t.graphical}
-              </button>
-              <button
-                onClick={() => setMethod('transport')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
-                  method === 'transport'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                <Truck className="h-3.5 w-3.5" />
-                {t.transport}
-              </button>
-            </div>
-          )}
+            ))}
+          </div>
         </div>
 
-        {course === 'intro' ? (
-          method === 'simplex' ? (
-            <SimplexView lang={lang} useFractions={useFractions} />
-          ) : method === 'transport' ? (
-            <TransportView lang={lang} useFractions={useFractions} />
-          ) : (
-            <Suspense
-              fallback={
-                <div className="paper-sheet rounded-2xl p-10 text-center text-sm text-slate-500">
-                  {lang === 'hr' ? 'Učitavanje grafičkog prikaza...' : 'Loading graphical view...'}
-                </div>
-              }
-            >
-              <GraphicalView lang={lang} useFractions={useFractions} />
-            </Suspense>
-          )
-        ) : (
-          <div className="space-y-6">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-              <button
-                onClick={() => setAdvMethod('cpm')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
-                  advMethod === 'cpm'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                <GitBranch className="h-3.5 w-3.5" />
-                CPM / PERT
-              </button>
-              <button
-                onClick={() => setAdvMethod('assignment')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
-                  advMethod === 'assignment'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                <Grid3X3 className="h-3.5 w-3.5" />
-                {lang === 'hr' ? 'Mađarska metoda' : 'Hungarian Method'}
-              </button>
-              <button
-                onClick={() => setAdvMethod('bb')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
-                  advMethod === 'bb'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                Branch & Bound
-              </button>
-              <button
-                onClick={() => setAdvMethod('game')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
-                  advMethod === 'game'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                {lang === 'hr' ? 'Teorija igara' : 'Game Theory'}
-              </button>
-            </div>
-            {advMethod === 'cpm' ? (
-              <CpmView lang={lang} useFractions={useFractions} />
-            ) : advMethod === 'assignment' ? (
-              <AssignmentView lang={lang} useFractions={useFractions} />
-            ) : advMethod === 'bb' ? (
-              <BranchAndBoundView lang={lang} useFractions={useFractions} />
-            ) : (
-              <GameTheoryView lang={lang} useFractions={useFractions} />
-            )}
-          </div>
-        )}
+        <ProblemStatementBox
+          lang={lang}
+          moduleTitle={activeModule.title[lang]}
+          moduleDescription={activeModule.description[lang]}
+          placeholder={activeModule.problemPlaceholder[lang]}
+          value={problemNotes[activeModule.id] ?? ''}
+          onChange={updateNote}
+        />
+
+        {renderActiveSolver()}
       </main>
     </div>
   )

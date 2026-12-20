@@ -1,0 +1,142 @@
+{
+  "courses": [
+    {
+      "id": "intro",
+      "title": {
+        "hr": "Uvod u OI",
+        "en": "Intro to OR"
+      },
+      "subtitle": {
+        "hr": "Linearno programiranje i transportni modeli",
+        "en": "Linear Programming & Transportation Models"
+      },
+      "modules": [
+        {
+          "id": "simplex",
+          "icon": "table",
+          "title": {
+            "hr": "Simpleks metoda (LP)",
+            "en": "Simplex Method (LP)"
+          },
+          "description": {
+            "hr": "Standardni i dvofazni simpleks s točnim razlomcima i Blandovim pravilom.",
+            "en": "Standard and two-phase simplex with exact fractions and Bland's rule."
+          },
+          "problemPlaceholder": {
+            "hr": "Poduzeće proizvodi dva proizvoda (x₁, x₂) s dobiti 3 i 5 novčanih jedinica. Odredite optimalan plan proizvodnje uz ograničene resurse rada i materijala...",
+            "en": "A company produces two products (x₁, x₂) with profits of 3 and 5 units. Determine the optimal production plan subject to labor and material constraints..."
+          }
+        },
+        {
+          "id": "graphical",
+          "icon": "chart",
+          "title": {
+            "hr": "Grafička metoda (2D LP)",
+            "en": "Graphical Method (2D LP)"
+          },
+          "description": {
+            "hr": "Egzaktna 2D geometrija dopustivog područja, vrhovi i recesijske zrake.",
+            "en": "Exact 2D feasible region geometry, vertices, and recession rays."
+          },
+          "problemPlaceholder": {
+            "hr": "Grafički odredite područje dopustivih rješenja i optimalnu točku (x₁, x₂) za zadani 2D model linearnog programiranja...",
+            "en": "Graphically determine the feasible region and optimal point (x₁, x₂) for the given 2D linear programming model..."
+          }
+        },
+        {
+          "id": "transport",
+          "icon": "truck",
+          "title": {
+            "hr": "Transportni problem (MODI)",
+            "en": "Transportation (MODI)"
+          },
+          "description": {
+            "hr": "NW, Minimalni troškovi, VAM i optimizacija potencijalima uᵢ, vⱼ.",
+            "en": "NW, Least Cost, VAM, and MODI potentials optimization."
+          },
+          "problemPlaceholder": {
+            "hr": "Iz tri skladišta (S₁, S₂, S₃) potrebno je opskrbiti tri prodajna centra (D₁, D₂, D₃) uz minimalne ukupne troškove prijevoza...",
+            "en": "Supply three retail centers (D₁, D₂, D₃) from three warehouses (S₁, S₂, S₃) while minimizing total transportation cost..."
+          }
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "title": {
+        "hr": "Napredna OI",
+        "en": "Advanced OR"
+      },
+      "subtitle": {
+        "hr": "Mrežno planiranje, raspoređivanje, ILP i teorija igara",
+        "en": "Network Planning, Assignment, ILP & Game Theory"
+      },
+      "modules": [
+        {
+          "id": "cpm",
+          "icon": "git-branch",
+          "title": {
+            "hr": "CPM / PERT",
+            "en": "CPM / PERT"
+          },
+          "description": {
+            "hr": "Kritični put, vremenske rezerve, Ganttov dijagram i vjerojatnost roka.",
+            "en": "Critical path, floats, Gantt chart, and target completion probability."
+          },
+          "problemPlaceholder": {
+            "hr": "Projekt se sastoji od aktivnosti A, B, C, D sa zadanim prethodnicima i trajanjima. Odredite kritični put, vremenske rezerve i trajanje projekta...",
+            "en": "A project consists of activities A, B, C, D with given predecessors and durations. Determine the critical path, floats, and project duration..."
+          }
+        },
+        {
+          "id": "assignment",
+          "icon": "grid",
+          "title": {
+            "hr": "Mađarska metoda",
+            "en": "Hungarian Method"
+          },
+          "description": {
+            "hr": "Problem raspoređivanja (MIN/MAX) uz redukciju i pokrivanje nula.",
+            "en": "Assignment problem (MIN/MAX) with reduction and minimum line cover."
+          },
+          "problemPlaceholder": {
+            "hr": "Potrebno je rasporediti radnike (R₁..Rₙ) na zadatke (Z₁..Zₙ) tako da svaki radnik obavi jedan zadatak uz minimalan trošak ili maksimalan učinak...",
+            "en": "Assign workers (R₁..Rₙ) to tasks (Z₁..Zₙ) one-to-one so as to minimize total cost or maximize total performance..."
+          }
+        },
+        {
+          "id": "bb",
+          "icon": "git-fork",
+          "title": {
+            "hr": "Branch & Bound (ILP)",
+            "en": "Branch & Bound (ILP)"
+          },
+          "description": {
+            "hr": "Cjelobrojno programiranje sa stablom grananja i odsijecanjem po međi.",
+            "en": "Integer programming with branch-and-bound tree and fathoming."
+          },
+          "problemPlaceholder": {
+            "hr": "Odredite cjelobrojno optimalno rješenje (x₁, x₂ ∈ ℤ₀⁺) za zadani model linearnog programiranja metodom grananja i ograđivanja...",
+            "en": "Find the optimal integer solution (x₁, x₂ ∈ ℤ₀⁺) for the given linear programming model using the Branch and Bound method..."
+          }
+        },
+        {
+          "id": "game",
+          "icon": "swords",
+          "title": {
+            "hr": "Teorija igara",
+            "en": "Game Theory"
+          },
+          "description": {
+            "hr": "Sedlasta točka, redukcija dominacijom i mješovite strategije.",
+            "en": "Saddle point, dominance reduction, and mixed strategies."
+          },
+          "problemPlaceholder": {
+            "hr": "Zadana je matrica isplata za igru dva igrača s nultom sumom. Provjerite postojanje sedlaste točke, uklonite dominirane strategije i odredite vrijednost igre v...",
+            "en": "Given a two-player zero-sum payoff matrix, check for a saddle point, eliminate dominated strategies, and compute the game value v..."
+          }
+        }
+      ]
+    }
+  ]
+}
