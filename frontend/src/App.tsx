@@ -4,18 +4,21 @@ const GraphicalView = lazy(() =>
   import('./components/GraphicalView').then((m) => ({ default: m.GraphicalView })),
 )
 import { SimplexView } from './components/SimplexView'
+import { AssignmentView } from './components/AssignmentView'
 import { CpmView } from './components/CpmView'
 import { TransportView } from './components/TransportView'
 import { dict, type Lang } from './i18n'
 
 type Course = 'intro' | 'advanced'
 type IntroMethod = 'simplex' | 'graphical' | 'transport'
+type AdvMethod = 'cpm' | 'assignment'
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('hr')
   const [useFractions, setUseFractions] = useState(true)
   const [course, setCourse] = useState<Course>('intro')
   const [method, setMethod] = useState<IntroMethod>('simplex')
+  const [advMethod, setAdvMethod] = useState<AdvMethod>('cpm')
   const t = dict[lang]
 
   return (
@@ -162,7 +165,43 @@ export default function App() {
             </Suspense>
           )
         ) : (
-          <CpmView lang={lang} useFractions={useFractions} />
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+              <button
+                onClick={() => setAdvMethod('cpm')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
+                  advMethod === 'cpm'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
+                }`}
+              >
+                <GitBranch className="h-3.5 w-3.5" />
+                CPM / PERT
+              </button>
+              <button
+                onClick={() => setAdvMethod('assignment')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition ${
+                  advMethod === 'assignment'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
+                }`}
+              >
+                <Grid3X3 className="h-3.5 w-3.5" />
+                {lang === 'hr' ? 'Mađarska metoda' : 'Hungarian Method'}
+              </button>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-slate-400 ring-1 ring-slate-200">
+                {lang === 'hr' ? 'Branch & Bound (uskoro)' : 'Branch & Bound (soon)'}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-slate-400 ring-1 ring-slate-200">
+                {lang === 'hr' ? 'Teorija igara (uskoro)' : 'Game Theory (soon)'}
+              </span>
+            </div>
+            {advMethod === 'cpm' ? (
+              <CpmView lang={lang} useFractions={useFractions} />
+            ) : (
+              <AssignmentView lang={lang} useFractions={useFractions} />
+            )}
+          </div>
         )}
       </main>
     </div>
